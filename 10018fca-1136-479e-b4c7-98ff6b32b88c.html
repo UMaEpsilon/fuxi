@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vocabulary & Notes Practice</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: rgba(255, 255, 255, 0.86);
+      --text-primary: #1d1d1f;
+      --text-secondary: #86868b;
+      --line: rgba(0, 0, 0, 0.08);
+      --accent: #0071e3;
+      --accent-soft: rgba(0, 113, 227, 0.1);
+      --chip-bg: #ffffff;
+      --chip-border: rgba(0, 0, 0, 0.12);
+      --slot-bg: #f2f2f7;
+      --slot-border: rgba(0, 0, 0, 0.16);
+      --correct-bg: #eaf7ee;
+      --correct-border: #34c759;
+      --correct-text: #1b7a33;
+      --wrong-bg: #fff1f0;
+      --wrong-border: #ff3b30;
+      --wrong-text: #c62828;
+      --radius-lg: 24px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+    }
+
+    .page {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 36px 20px 72px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding: 0 4px;
+    }
+
+    .header-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid var(--line);
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .shuffle-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.16s ease;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .shuffle-btn:hover {
+      background: #ffffff;
+    }
+
+    .shuffle-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Section heading */
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 28px 4px 12px;
+    }
+
+    .section-heading:first-of-type {
+      margin-top: 0;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .section-hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Sticky cards for both pages */
+    .bank-card,
+    .note-options-card {
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+      background: var(--card);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.045);
+    }
+
+    .bank-words {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .word-chip {
+      appearance: none;
+      border: 1px solid var(--chip-border);
+      background: var(--chip-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+      user-select: none;
+    }
+
+    .word-chip:hover {
+      border-color: rgba(0, 0, 0, 0.28);
+    }
+
+    .word-chip:active {
+      transform: scale(0.96);
+    }
+
+    .word-chip.selected {
+      background: var(--text-primary);
+      color: #ffffff;
+      border-color: var(--text-primary);
+    }
+
+    .word-chip.used {
+      opacity: 0.32;
+      pointer-events: none;
+      background: var(--slot-bg);
+      border-color: transparent;
+    }
+
+    /* Questions container */
+    .questions-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 10px 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.03);
+    }
+
+    .question-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .question-item:last-child {
+      border-bottom: none;
+    }
+
+    .question-index {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      min-width: 24px;
+      padding-top: 5px;
+      user-select: none;
+    }
+
+    .question-body {
+      flex: 1;
+      font-size: 17px;
+      line-height: 1.85;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    /* Inline slot for vocab */
+    .slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 116px;
+      height: 32px;
+      padding: 0 12px;
+      margin: 0 4px;
+      border-radius: 9px;
+      background: var(--slot-bg);
+      border: 1.5px dashed var(--slot-border);
+      vertical-align: baseline;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      user-select: none;
+      transform: translateY(1px);
+    }
+
+    .slot:hover {
+      border-color: rgba(0, 0, 0, 0.35);
+    }
+
+    .slot.focused {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.14);
+    }
+
+    .slot.filled {
+      border-style: solid;
+      border-color: transparent;
+      background: #e8e8ed;
+      color: var(--text-primary);
+    }
+
+    .slot.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+    }
+
+    .slot.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+    }
+
+    /* Notes translation options */
+    .note-options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .note-option {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--chip-border);
+      background: var(--chip-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.55;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+    }
+
+    .note-option:hover {
+      border-color: rgba(0, 0, 0, 0.28);
+    }
+
+    .note-option:active {
+      transform: scale(0.99);
+    }
+
+    .note-option.selected {
+      background: var(--text-primary);
+      color: #ffffff;
+      border-color: var(--text-primary);
+    }
+
+    .note-option.used {
+      opacity: 0.3;
+      pointer-events: none;
+      background: var(--slot-bg);
+      border-color: transparent;
+    }
+
+    /* Notes matching cards */
+    .notes-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 8px 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.03);
+    }
+
+    .note-item {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .note-item:last-child {
+      border-bottom: none;
+    }
+
+    .note-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .note-index {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .note-unit {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      background: var(--slot-bg);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .note-en {
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.65;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .note-slot {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--slot-bg);
+      border: 1.5px dashed var(--slot-border);
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .note-slot:hover {
+      border-color: rgba(0, 0, 0, 0.35);
+    }
+
+    .note-slot.focused {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.14);
+    }
+
+    .note-slot.filled {
+      border-style: solid;
+      border-color: transparent;
+      background: #e8e8ed;
+      color: var(--text-primary);
+    }
+
+    .note-slot.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+    }
+
+    .note-slot.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+    }
+
+    /* Bottom action bar */
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 24px;
+      padding: 0 4px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 14px 24px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: transform 0.16s ease, opacity 0.16s ease, background-color 0.16s ease;
+      border: 1px solid transparent;
+      flex: 1;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--text-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.88;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text-primary);
+      border-color: var(--line);
+    }
+
+    .btn-secondary:hover {
+      background: #ffffff;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 520px) {
+      .page {
+        padding: 24px 14px 56px;
+      }
+
+      .header-title {
+        font-size: 24px;
+      }
+
+      .bank-card,
+      .note-options-card {
+        padding: 14px 16px;
+        border-radius: 20px;
+      }
+
+      .questions-card,
+      .notes-card {
+        padding: 6px 16px;
+        border-radius: 20px;
+      }
+
+      .question-body,
+      .note-en {
+        font-size: 16px;
+      }
+
+      .slot {
+        min-width: 96px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div>
+        <div class="header-label" id="stepLabel">Step 01</div>
+        <h1 class="header-title" id="pageTitle">选词填空</h1>
+      </div>
+      <div class="header-right">
+        <div class="status-pill" id="statusPill">0 / 10</div>
+        <button class="shuffle-btn" id="shuffleBtn" type="button">打乱</button>
+      </div>
+    </header>
+
+    <!-- Page 1: Vocabulary -->
+    <div id="page1">
+      <div class="section-heading">
+        <span class="section-title">Word Bank</span>
+        <span class="section-hint" id="bankHint">先点词，再点空格；或先点空格再点词</span>
+      </div>
+
+      <section class="bank-card">
+        <div class="bank-words" id="bankContainer"></div>
+      </section>
+
+      <div class="section-heading">
+        <span class="section-title">Sentence Completion (10)</span>
+      </div>
+
+      <main class="questions-card" id="questionsContainer"></main>
+
+      <footer class="actions">
+        <div class="btn-group">
+          <button class="btn btn-secondary" id="checkVocabBtn" type="button">核对答案</button>
+          <button class="btn btn-primary" id="nextPageBtn" type="button">下一题</button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Page 2: Notes Matching -->
+    <div id="page2" class="hidden">
+      <div class="section-heading">
+        <span class="section-title">Translation Options (3)</span>
+        <span class="section-hint" id="noteHint">先点中文翻译，再点对应英文下方的空框</span>
+      </div>
+
+      <section class="note-options-card">
+        <div class="note-options-list" id="noteOptionsContainer"></div>
+      </section>
+
+      <div class="section-heading">
+        <span class="section-title">Match Notes (3)</span>
+      </div>
+
+      <section class="notes-card" id="notesContainer"></section>
+
+      <footer class="actions">
+        <div class="btn-group">
+          <button class="btn btn-secondary" id="prevPageBtn" type="button">返回选词</button>
+          <button class="btn btn-primary" id="checkNotesBtn" type="button">核对答案</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const ALL_QUESTIONS = [
+      { before: "The painting showed the ", answer: "brilliance", after: " of China's ancient culture." },
+      { before: "She wears clothes with a ", answer: "distinctive", after: " style." },
+      { before: "The closure of the college was the single most important ", answer: "factor", after: " in the city's decline." },
+      { before: "The company has ", answer: "evolved", after: " into a major chemical manufacturer." },
+      { before: "We must make the most efficient use of the available financial ", answer: "resources", after: "." },
+      { before: "She could ", answer: "trace", after: " her family tree back to the 16th century." },
+      { before: "Fashion is ", answer: "constantly", after: " changing." },
+      { before: "Could you show me your ", answer: "receipt", after: "?" },
+      { before: "Recent years have ", answer: "witnessed", after: " great changes in China." },
+      { before: "What kind of ", answer: "leisure", after: " activities do you enjoy?" },
+      { before: "She has given a speech on ", answer: "numerous", after: " occasions." },
+      { before: "", answer: "initially", after: ", the machine worked well." },
+      { before: "Why are you ", answer: "frowning", after: " at me?" },
+      { before: "It is a truly ", answer: "memorable", after: " moment for me." },
+      { before: "There lives a ", answer: "mysterious", after: " young man who seldom appears in the neighborhood." },
+      { before: "The description is ", answer: "vivid", after: ", so we can get some clues from it." },
+      { before: "The task is so ", answer: "challenging", after: ". It needs our cooperation." },
+      { before: "Please ", answer: "remind", after: " me what I should do next in the meeting." },
+      { before: "Guest houses have good ", answer: "reviews", after: "." },
+      { before: "When I have the ", answer: "thought", after: " of walking home alone, I feel sad." },
+      { before: "He ", answer: "persistently", after: " practiced the piano for years, eventually becoming a musician." },
+      { before: "The ", answer: "majority", after: " of citizens are in favor of banning smoking in public." },
+      { before: "Everything seems to function ", answer: "normally", after: "." },
+      { before: "The hotel offers a high standard of ", answer: "comfort", after: " and service." }
+    ];
+
+    const ALL_NOTES = [
+      {
+        unit: "Unit 1",
+        en: "Chinese culture is one of the oldest cultures in the world, which can be traced back thousands of years.",
+        zh: "中国文化是世界上最古老的文化之一，它可以追溯到几千年前。"
+      },
+      {
+        unit: "Unit 1",
+        en: "Kung fu can be dated to primeval society when people used cudgels to fight against wild beasts.",
+        zh: "功夫可以追溯到原始社会，那时人们会用木棒与野兽搏斗。"
+      },
+      {
+        unit: "Unit 1",
+        en: "In traditional Chinese tea culture, how you drink tea and what tea you drink can show your social status.",
+        zh: "在传统的中国茶文化里，喝什么样的茶、怎样喝茶可以体现你的社会地位。"
+      },
+      {
+        unit: "Unit 2",
+        en: "Rather than living in a big city, I returned to the third-tier city in Jiangsu that I initially moved to in 2007.",
+        zh: "我宁愿回到2007年最初搬迁去的江苏三线城市，而不是住在一个大城市。"
+      },
+      {
+        unit: "Unit 2",
+        en: "It's a much-repeated truism that China is developing rapidly, but sometimes it's useful to step back and delineate exactly what has gone and what is new.",
+        zh: "众所周知，中国在快速发展，但有时退后一步、准确描绘出哪些东西已经消逝、哪些是新出现的，是大有裨益的。"
+      },
+      {
+        unit: "Unit 2",
+        en: "When buying any larger items, I had to go to one salesperson who would write out a receipt and then to another to pay for it.",
+        zh: "在购买大件商品时，我必须去找一位售货员开具收据，再去找另一位销售员付款。"
+      },
+      {
+        unit: "Unit 3",
+        en: "We say that these novels are “classic” because they are still read and enjoyed years after their publication.",
+        zh: "我们说这些小说很经典，因为它们出版很多年后仍被人们阅读和喜爱。"
+      },
+      {
+        unit: "Unit 3",
+        en: "Novels like Hard Times by Charles Dickens remind me of the poverty in London during the Industrial Revolution, while Jane Austen's fiction shows me what family life was like in the eighteenth century.",
+        zh: "查尔斯·狄更斯的小说《艰难时世》使我想起工业革命时期伦敦的贫困，而简·奥斯汀的小说则向我展示了18世纪的家庭生活。"
+      },
+      {
+        unit: "Unit 3",
+        en: "It is about a boy called Pip who suddenly receives a lot of money from a mysterious patron.",
+        zh: "故事讲的是一个叫皮普的男孩突然从一个神秘的资助人那里收到了一大笔钱。"
+      },
+      {
+        unit: "Unit 4",
+        en: "This is all because they're able to work from the comfort of their homes and record the adventures they have.",
+        zh: "这全是因为他们能够舒适地在家中工作，并记录下他们所经历的冒险。"
+      },
+      {
+        unit: "Unit 4",
+        en: "With vlogging, you can share your adventures with people while you travel, and thus they can decide if they would want to travel to that place at some point.",
+        zh: "通过拍摄视频博客，你可以在旅行时与人分享你的冒险经历，因此他们可以决定自己是否在某个时候想去那里旅行。"
+      },
+      {
+        unit: "Unit 4",
+        en: "My final reason for wanting to become a vlogger would be (the fun I) would be having while doing it.",
+        zh: "我想成为视频博主的最后一个原因，会是做这件事时所获得的乐趣。"
+      }
+    ];
+
+    const ROUND_SIZE = 10;
+    const NOTES_SIZE = 3;
+
+    let currentStep = 1;
+
+    let currentQuestions = [];
+    let bankWords = [];
+    let placements = [];
+    let selectedWordId = null;
+    let focusedSlotIndex = null;
+    let isVocabChecked = false;
+
+    let currentNotes = [];
+    let noteOptions = [];
+    let notePlacements = [];
+    let selectedNoteOptionId = null;
+    let focusedNoteIndex = null;
+    let isNotesChecked = false;
+
+    const stepLabel = document.getElementById("stepLabel");
+    const pageTitle = document.getElementById("pageTitle");
+    const statusPill = document.getElementById("statusPill");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+
+    const page1 = document.getElementById("page1");
+    const page2 = document.getElementById("page2");
+
+    const bankContainer = document.getElementById("bankContainer");
+    const questionsContainer = document.getElementById("questionsContainer");
+    const bankHint = document.getElementById("bankHint");
+
+    const noteOptionsContainer = document.getElementById("noteOptionsContainer");
+    const notesContainer = document.getElementById("notesContainer");
+    const noteHint = document.getElementById("noteHint");
+
+    const checkVocabBtn = document.getElementById("checkVocabBtn");
+    const nextPageBtn = document.getElementById("nextPageBtn");
+    const prevPageBtn = document.getElementById("prevPageBtn");
+    const checkNotesBtn = document.getElementById("checkNotesBtn");
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function initVocabRound() {
+      currentQuestions = shuffle(ALL_QUESTIONS).slice(0, ROUND_SIZE);
+      bankWords = shuffle(
+        currentQuestions.map((q, idx) => ({
+          id: idx,
+          word: q.answer,
+          used: false
+        }))
+      );
+      placements = new Array(ROUND_SIZE).fill(null);
+      selectedWordId = null;
+      focusedSlotIndex = null;
+      isVocabChecked = false;
+      checkVocabBtn.textContent = "核对答案";
+      bankHint.textContent = "先点词，再点空格；或先点空格再点词";
+    }
+
+    function initNotesRound() {
+      currentNotes = shuffle(ALL_NOTES).slice(0, NOTES_SIZE);
+
+      const correctNoteOptions = currentNotes.map((note, idx) => ({
+        id: `option-${idx}`,
+        zh: note.zh,
+        targetNoteIndex: idx,
+        used: false
+      }));
+
+      noteOptions = shuffle(correctNoteOptions);
+      notePlacements = new Array(NOTES_SIZE).fill(null);
+      selectedNoteOptionId = null;
+      focusedNoteIndex = null;
+      isNotesChecked = false;
+      checkNotesBtn.textContent = "核对答案";
+      noteHint.textContent = "先点中文翻译，再点对应英文下方的空框";
+    }
+
+    function initAll() {
+      initVocabRound();
+      initNotesRound();
+      currentStep = 1;
+      renderAll();
+    }
+
+    function updateHeader() {
+      if (currentStep === 1) {
+        stepLabel.textContent = "Step 01 / 02";
+        pageTitle.textContent = "选词填空";
+        const filled = placements.filter(v => v !== null).length;
+        if (isVocabChecked) {
+          let score = 0;
+          currentQuestions.forEach((q, idx) => {
+            const wordObj = bankWords.find(w => w.id === placements[idx]);
+            if (wordObj && wordObj.word.toLowerCase() === q.answer.toLowerCase()) score++;
+          });
+          statusPill.textContent = `得分 ${score} / ${ROUND_SIZE}`;
+        } else {
+          statusPill.textContent = `${filled} / ${ROUND_SIZE}`;
+        }
+      } else {
+        stepLabel.textContent = "Step 02 / 02";
+        pageTitle.textContent = "句子配对";
+        const filled = notePlacements.filter(v => v !== null).length;
+        if (isNotesChecked) {
+          let score = 0;
+          currentNotes.forEach((note, idx) => {
+            const optionObj = noteOptions.find(o => o.id === notePlacements[idx]);
+            if (optionObj && optionObj.targetNoteIndex === idx) score++;
+          });
+          statusPill.textContent = `得分 ${score} / ${NOTES_SIZE}`;
+        } else {
+          statusPill.textContent = `${filled} / ${NOTES_SIZE}`;
+        }
+      }
+    }
+
+    /* Page 1 logic */
+    function resetVocabCheckIfNeeded() {
+      if (isVocabChecked) {
+        isVocabChecked = false;
+        checkVocabBtn.textContent = "核对答案";
+        bankHint.textContent = "先点词，再点空格；或先点空格再点词";
+      }
+    }
+
+    function handleWordClick(wordObj) {
+      if (wordObj.used) return;
+      resetVocabCheckIfNeeded();
+
+      if (focusedSlotIndex !== null) {
+        placeWordInSlot(focusedSlotIndex, wordObj.id);
+        focusedSlotIndex = null;
+        selectedWordId = null;
+      } else {
+        selectedWordId = selectedWordId === wordObj.id ? null : wordObj.id;
+      }
+      renderAll();
+    }
+
+    function placeWordInSlot(slotIndex, wordId) {
+      const existingWordId = placements[slotIndex];
+      if (existingWordId !== null) {
+        const existingWord = bankWords.find(w => w.id === existingWordId);
+        if (existingWord) existingWord.used = false;
+      }
+      placements[slotIndex] = wordId;
+      const newWord = bankWords.find(w => w.id === wordId);
+      if (newWord) newWord.used = true;
+    }
+
+    function handleSlotClick(slotIndex) {
+      resetVocabCheckIfNeeded();
+
+      if (selectedWordId !== null) {
+        placeWordInSlot(slotIndex, selectedWordId);
+        selectedWordId = null;
+        focusedSlotIndex = null;
+      } else if (placements[slotIndex] !== null) {
+        const wordId = placements[slotIndex];
+        const wordObj = bankWords.find(w => w.id === wordId);
+        if (wordObj) wordObj.used = false;
+        placements[slotIndex] = null;
+        focusedSlotIndex = slotIndex;
+      } else {
+        focusedSlotIndex = focusedSlotIndex === slotIndex ? null : slotIndex;
+      }
+      renderAll();
+    }
+
+    function checkVocab() {
+      isVocabChecked = true;
+      const filledCount = placements.filter(v => v !== null).length;
+
+      if (filledCount < ROUND_SIZE) {
+        checkVocabBtn.textContent = "继续核对";
+        bankHint.textContent = `还有 ${ROUND_SIZE - filledCount} 空未填`;
+        renderAll();
+        return;
+      }
+
+      let score = 0;
+      currentQuestions.forEach((q, idx) => {
+        const wordObj = bankWords.find(w => w.id === placements[idx]);
+        if (wordObj && wordObj.word.toLowerCase() === q.answer.toLowerCase()) score++;
+      });
+
+      checkVocabBtn.textContent = "已核对";
+      bankHint.textContent = score === ROUND_SIZE ? "全部正确" : "可点击空格修改后重新核对";
+      renderAll();
+    }
+
+    /* Page 2 logic */
+    function resetNotesCheckIfNeeded() {
+      if (isNotesChecked) {
+        isNotesChecked = false;
+        checkNotesBtn.textContent = "核对答案";
+        noteHint.textContent = "先点中文翻译，再点对应英文下方的空框";
+      }
+    }
+
+    function handleNoteOptionClick(optionObj) {
+      if (optionObj.used) return;
+      resetNotesCheckIfNeeded();
+
+      if (focusedNoteIndex !== null) {
+        placeNoteOptionInSlot(focusedNoteIndex, optionObj.id);
+        focusedNoteIndex = null;
+        selectedNoteOptionId = null;
+      } else {
+        selectedNoteOptionId = selectedNoteOptionId === optionObj.id ? null : optionObj.id;
+      }
+      renderAll();
+    }
+
+    function placeNoteOptionInSlot(noteIndex, optionId) {
+      const existingOptionId = notePlacements[noteIndex];
+      if (existingOptionId !== null) {
+        const existingOption = noteOptions.find(o => o.id === existingOptionId);
+        if (existingOption) existingOption.used = false;
+      }
+      notePlacements[noteIndex] = optionId;
+      const newOption = noteOptions.find(o => o.id === optionId);
+      if (newOption) newOption.used = true;
+    }
+
+    function handleNoteSlotClick(noteIndex) {
+      resetNotesCheckIfNeeded();
+
+      if (selectedNoteOptionId !== null) {
+        placeNoteOptionInSlot(noteIndex, selectedNoteOptionId);
+        selectedNoteOptionId = null;
+        focusedNoteIndex = null;
+      } else if (notePlacements[noteIndex] !== null) {
+        const optionId = notePlacements[noteIndex];
+        const optionObj = noteOptions.find(o => o.id === optionId);
+        if (optionObj) optionObj.used = false;
+        notePlacements[noteIndex] = null;
+        focusedNoteIndex = noteIndex;
+      } else {
+        focusedNoteIndex = focusedNoteIndex === noteIndex ? null : noteIndex;
+      }
+      renderAll();
+    }
+
+    function checkNotes() {
+      isNotesChecked = true;
+      const filledCount = notePlacements.filter(v => v !== null).length;
+
+      if (filledCount < NOTES_SIZE) {
+        checkNotesBtn.textContent = "继续核对";
+        noteHint.textContent = `还有 ${NOTES_SIZE - filledCount} 空未填`;
+        renderAll();
+        return;
+      }
+
+      let score = 0;
+      currentNotes.forEach((note, idx) => {
+        const optionObj = noteOptions.find(o => o.id === notePlacements[idx]);
+        if (optionObj && optionObj.targetNoteIndex === idx) score++;
+      });
+
+      checkNotesBtn.textContent = "已核对";
+      noteHint.textContent = score === NOTES_SIZE ? "全部正确" : "可点击空框修改后重新核对";
+      renderAll();
+    }
+
+    /* Shuffle current page: re-randomize both questions and options */
+    function handleShuffleCurrentPage() {
+      if (currentStep === 1) {
+        initVocabRound();
+      } else {
+        initNotesRound();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderAll();
+    }
+
+    /* Render */
+    function renderAll() {
+      updateHeader();
+
+      if (currentStep === 1) {
+        page1.classList.remove("hidden");
+        page2.classList.add("hidden");
+      } else {
+        page1.classList.add("hidden");
+        page2.classList.remove("hidden");
+      }
+
+      // Render Page 1
+      bankContainer.innerHTML = "";
+      bankWords.forEach(wordObj => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "word-chip";
+        if (wordObj.used) btn.classList.add("used");
+        if (selectedWordId === wordObj.id) btn.classList.add("selected");
+        btn.textContent = wordObj.word;
+        btn.addEventListener("click", () => handleWordClick(wordObj));
+        bankContainer.appendChild(btn);
+      });
+
+      questionsContainer.innerHTML = "";
+      currentQuestions.forEach((q, idx) => {
+        const item = document.createElement("div");
+        item.className = "question-item";
+
+        const indexEl = document.createElement("div");
+        indexEl.className = "question-index";
+        indexEl.textContent = String(idx + 1).padStart(2, "0");
+
+        const bodyEl = document.createElement("div");
+        bodyEl.className = "question-body";
+
+        bodyEl.appendChild(document.createTextNode(q.before));
+
+        const slotEl = document.createElement("span");
+        slotEl.className = "slot";
+
+        const placedWordId = placements[idx];
+        const placedWordObj = placedWordId !== null
+          ? bankWords.find(w => w.id === placedWordId)
+          : null;
+
+        if (focusedSlotIndex === idx && !placedWordObj) {
+          slotEl.classList.add("focused");
+        }
+
+        if (placedWordObj) {
+          slotEl.classList.add("filled");
+          slotEl.textContent = placedWordObj.word;
+        }
+
+        if (isVocabChecked) {
+          if (!placedWordObj) {
+            slotEl.classList.add("wrong");
+          } else if (placedWordObj.word.toLowerCase() === q.answer.toLowerCase()) {
+            slotEl.classList.add("correct");
+          } else {
+            slotEl.classList.add("wrong");
+          }
+        }
+
+        slotEl.addEventListener("click", () => handleSlotClick(idx));
+        bodyEl.appendChild(slotEl);
+        bodyEl.appendChild(document.createTextNode(q.after));
+
+        item.appendChild(indexEl);
+        item.appendChild(bodyEl);
+        questionsContainer.appendChild(item);
+      });
+
+      // Render Page 2
+      noteOptionsContainer.innerHTML = "";
+      noteOptions.forEach((optionObj, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "note-option";
+        if (optionObj.used) btn.classList.add("used");
+        if (selectedNoteOptionId === optionObj.id) btn.classList.add("selected");
+        btn.textContent = `${String.fromCharCode(65 + idx)}. ${optionObj.zh}`;
+        btn.addEventListener("click", () => handleNoteOptionClick(optionObj));
+        noteOptionsContainer.appendChild(btn);
+      });
+
+      notesContainer.innerHTML = "";
+      currentNotes.forEach((note, idx) => {
+        const noteEl = document.createElement("article");
+        noteEl.className = "note-item";
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "note-meta";
+
+        const indexEl = document.createElement("span");
+        indexEl.className = "note-index";
+        indexEl.textContent = String(idx + 1).padStart(2, "0");
+
+        const unitEl = document.createElement("span");
+        unitEl.className = "note-unit";
+        unitEl.textContent = note.unit;
+
+        metaEl.appendChild(indexEl);
+        metaEl.appendChild(unitEl);
+
+        const enEl = document.createElement("div");
+        enEl.className = "note-en";
+        enEl.textContent = note.en;
+
+        const slotEl = document.createElement("div");
+        slotEl.className = "note-slot";
+
+        const placedOptionId = notePlacements[idx];
+        const placedOptionObj = placedOptionId !== null
+          ? noteOptions.find(o => o.id === placedOptionId)
+          : null;
+
+        if (focusedNoteIndex === idx && !placedOptionObj) {
+          slotEl.classList.add("focused");
+        }
+
+        if (placedOptionObj) {
+          slotEl.classList.add("filled");
+          slotEl.textContent = placedOptionObj.zh;
+        } else {
+          slotEl.textContent = "点击此处选择对应的中文翻译";
+        }
+
+        if (isNotesChecked) {
+          if (!placedOptionObj) {
+            slotEl.classList.add("wrong");
+          } else if (placedOptionObj.targetNoteIndex === idx) {
+            slotEl.classList.add("correct");
+          } else {
+            slotEl.classList.add("wrong");
+          }
+        }
+
+        slotEl.addEventListener("click", () => handleNoteSlotClick(idx));
+
+        noteEl.appendChild(metaEl);
+        noteEl.appendChild(enEl);
+        noteEl.appendChild(slotEl);
+        notesContainer.appendChild(noteEl);
+      });
+    }
+
+    /* Navigation */
+    checkVocabBtn.addEventListener("click", checkVocab);
+    nextPageBtn.addEventListener("click", () => {
+      currentStep = 2;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderAll();
+    });
+
+    prevPageBtn.addEventListener("click", () => {
+      currentStep = 1;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderAll();
+    });
+    checkNotesBtn.addEventListener("click", checkNotes);
+
+    shuffleBtn.addEventListener("click", handleShuffleCurrentPage);
+
+    initAll();
+  </script>
+</body>
+</html>
